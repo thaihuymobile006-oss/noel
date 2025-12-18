@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Giáng Sinh Pha Lê - Falling In Love</title>
+    <style>
+        body, html {
+            margin: 0; padding: 0; width: 100%; height: 100%;
+            overflow: hidden; background-color: #000;
+            display: flex; justify-content: center; align-items: center;
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+        canvas { position: absolute; width: 100%; height: 100%; z-index: 1; }
+        
+        #play-btn {
+            z-index: 10;
+            padding: 20px 40px;
+            font-size: 20px;
+            color: white;
+            background: linear-gradient(45deg, #003366, #00d2ff);
+            border: 2px solid #ffffff;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: 0.5s;
+            box-shadow: 0 0 30px rgba(0, 210, 255, 0.5);
+            text-transform: uppercase;
+            font-weight: bold;
+        }
+        #play-btn:hover { transform: scale(1.1); box-shadow: 0 0 50px #ffffff; }
+
+        #message {
+            position: absolute;
+            top: 10%;
+            width: 100%;
+            text-align: center;
+            z-index: 5;
+            color: #ffffff;
+            font-size: 32px;
+            font-weight: bold;
+            text-shadow: 0 0 15px #00d2ff, 0 0 30px #ffffff;
+            opacity: 0;
+            transition: opacity 3s;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+
+    <button id="play-btn">A nhonnnnnnn ❄️</button>
+    <div id="message">Merry Christmas!<br>Chúc Bé Đạt Giáng Sinh Vui Vẻ nhooooo:>> 🎄</div>
+
+    <audio id="myAudio" loop preload="auto">
+        <source src="falling u_1.aac" type="audio/aac">
+        Trình duyệt không hỗ trợ audio.
+    </audio>
+
+    <canvas id="canvas"></canvas>
+
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        const audio = document.getElementById('myAudio');
+        const btn = document.getElementById('play-btn');
+        const msg = document.getElementById('message');
+
+        let width = canvas.width = window.innerWidth;
+        let height = canvas.height = window.innerHeight;
+        let heartParticles = [];
+        let snowflakes = [];
+        let angle = 0;
+
+        function heartPosition(rad) {
+            return [
+                Math.pow(Math.sin(rad), 3),
+                -(13 * Math.cos(rad) - 5 * Math.cos(2 * rad) - 2 * Math.cos(3 * rad) - Math.cos(4 * rad))
+            ];
+        }
+
+        function init() {
+            for (let i = 0; i < 850; i++) {
+                let rad = Math.random() * Math.PI * 2;
+                let pos = heartPosition(rad);
+                heartParticles.push({
+                    origX: pos[0] * 180,
+                    origY: pos[1] * 13,
+                    z: (Math.random() - 0.5) * 160,
+                    size: Math.random() * 2 + 0.5,
+                    color: `hsla(${195 + Math.random() * 25}, 90%, 75%, 0.8)`
+                });
+            }
+            for (let i = 0; i < 200; i++) {
+                snowflakes.push({
+                    x: Math.random() * width,
+                    y: Math.random() * height,
+                    speed: Math.random() * 1.2 + 0.5,
+                    size: Math.random() * 3 + 1,
+                    drift: Math.random() * 1 - 0.5
+                });
+            }
+        }
+
+        function draw() {
+            ctx.fillStyle = "rgba(0,0,0,0.18)";
+            ctx.fillRect(0, 0, width, height);
+            
+            ctx.fillStyle = "white";
+            snowflakes.forEach(s => {
+                ctx.beginPath();
+                ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+                ctx.fill();
+                s.y += s.speed;
+                s.x += s.drift;
+                if (s.y > height) { s.y = -10; s.x = Math.random() * width; }
+            });
+
+            angle += 0.025;
+            heartParticles.forEach(p => {
+                let x = p.origX * Math.cos(angle) - p.z * Math.sin(angle);
+                let z = p.origX * Math.sin(angle) + p.z * Math.cos(angle);
+                let screenX = x + width / 2;
+                let screenY = p.origY + height / 2.2;
+                let scale = (z + 200) / 400;
+
+                ctx.fillStyle = p.color;
+                ctx.beginPath();
+                ctx.arc(screenX, screenY, p.size * scale, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            requestAnimationFrame(draw);
+        }
+
+        btn.addEventListener('click', () => {
+            // Thử phát nhạc
+            audio.play().then(() => {
+                console.log("Nhạc đang phát...");
+                btn.style.display = 'none';
+                msg.style.opacity = '1';
+                init();
+                draw();
+            }).catch(e => {
+                // Báo lỗi nếu không tìm thấy file nhạc
+                alert("Lỗi: Không tìm thấy file 'falling u_1.aac'. Hãy kiểm tra xem bạn đã để file nhạc cùng thư mục với file code chưa!");
+                console.error("Lỗi phát nhạc: ", e);
+            });
+        });
+
+        window.addEventListener('resize', () => {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        });
+    </script>
+</body>
+</html>
